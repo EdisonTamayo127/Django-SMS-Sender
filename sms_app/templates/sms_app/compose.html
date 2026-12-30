@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Django SMS Sender</title>
+    <style>
+        :root { color-scheme: light; font-family: Arial, sans-serif; }
+        body { margin: 0; background: #f4f7fb; color: #172033; }
+        main { max-width: 760px; margin: 48px auto; padding: 0 20px; }
+        .card { background: white; border-radius: 12px; padding: 28px; box-shadow: 0 8px 30px #23344d18; }
+        h1 { margin-top: 0; }
+        label { display: block; font-weight: 700; margin: 18px 0 7px; }
+        input, textarea { box-sizing: border-box; width: 100%; padding: 11px; border: 1px solid #bcc7d6; border-radius: 7px; font: inherit; }
+        textarea { resize: vertical; }
+        button { margin-top: 18px; border: 0; border-radius: 7px; padding: 12px 18px; background: #3157d5; color: white; font-weight: 700; cursor: pointer; }
+        .messages, .errorlist { padding: 0; list-style: none; }
+        .message, .errorlist li { padding: 11px; margin: 10px 0; border-radius: 6px; }
+        .success { background: #dff7e7; color: #12602b; }
+        .error { background: #fde3e3; color: #8d1d1d; }
+        .errorlist li { background: #fde3e3; color: #8d1d1d; }
+        .history { margin-top: 30px; }
+        .attempt { border-top: 1px solid #dde3ec; padding: 12px 0; }
+        .attempt small { color: #59677d; }
+    </style>
+</head>
+<body>
+<main>
+    <section class="card">
+        <h1>Send an SMS</h1>
+        <p>Enter an E.164 international phone number, for example <strong>+639171234567</strong>.</p>
+
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li class="message {{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            <label for="{{ form.recipient.id_for_label }}">{{ form.recipient.label }}</label>
+            {{ form.recipient }}
+            {{ form.recipient.errors }}
+
+            <label for="{{ form.message.id_for_label }}">{{ form.message.label }}</label>
+            {{ form.message }}
+            {{ form.message.errors }}
+
+            <button type="submit">Send SMS</button>
+        </form>
+
+        <section class="history">
+            <h2>Recent attempts</h2>
+            {% for attempt in attempts %}
+                <div class="attempt">
+                    <strong>{{ attempt.recipient }}</strong>
+                    - {{ attempt.get_status_display }}
+                    <br>
+                    <small>{{ attempt.created_at }} · {{ attempt.message }}</small>
+                </div>
+            {% empty %}
+                <p>No SMS attempts yet.</p>
+            {% endfor %}
+        </section>
+    </section>
+</main>
+</body>
+</html>
